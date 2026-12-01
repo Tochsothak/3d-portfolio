@@ -1,0 +1,235 @@
+---
+import '../styles/global.css';
+import LiquidGlassHUD from '../components/LiquidGlassHUD.astro';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Toch Sothak — 3D Khmer Fantasy Portfolio</title>
+    <meta
+      name="description"
+      content="Portfolio of Toch Sothak: machine shop worker, backend developer (PHP APIs + Flutter), and AI film creator."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- Full-viewport 3D Khmer Fantasy World -->
+    <div id="world-canvas-container" class="fixed inset-0 z-0"></div>
+
+    <!-- Liquid Glass HUD, World Labels & 7-Stop Boards -->
+    <LiquidGlassHUD />
+
+    <script>
+      import { WorldEngine } from '../world/WorldEngine';
+      import { STOPS, type StopConfig } from '../data/portfolio';
+
+      const container = document.getElementById('world-canvas-container')!;
+      const boards = Array.from(document.querySelectorAll<HTMLElement>('.stop-board'));
+      const dots = Array.from(document.querySelectorAll<HTMLButtonElement>('.nav-dot'));
+      const labelEls = new Map<string, HTMLElement>();
+      document.querySelectorAll<HTMLElement>('[data-label-id]').forEach((el) => {
+        const id = el.dataset.labelId;
+        if (id) labelEls.set(id, el);
+      });
+
+      const counterEl = document.getElementById('stop-counter')!;
+      const backBtn = document.getElementById('back-to-world-btn')!;
+      const prevBtn = document.getElementById('prev-stop-btn')!;
+      const nextBtn = document.getElementById('next-stop-btn')!;
+
+      function updateUI(stop: StopConfig) {
+        counterEl.textContent = `${stop.index} / ${STOPS.length}`;
+
+        // Show "Back to world" pill on stops 2..7
+        if (stop.index > 1) {
+          backBtn.classList.remove('hidden');
+          backBtn.classList.add('flex');
+        } else {
+          backBtn.classList.add('hidden');
+          backBtn.classList.remove('flex');
+        }
+
+        // Toggle active liquid-glass board
+        boards.forEach((b) => {
+          const isMatch = b.dataset.board === stop.id;
+          if (isMatch) {
+            b.classList.remove('hidden');
+          } else {
+            b.classList.add('hidden');
+          }
+        });
+
+        // Update dot nav
+        dots.forEach((d, idx) => {
+          if (idx === stop.index - 1) {
+            d.classList.remove('bg-[#fdf6e7]/40', 'w-2.5', 'h-2.5');
+            d.classList.add('bg-[#f6ce7a]', 'w-3', 'h-3', 'shadow-[0_0_10px_#f6ce7a]');
+          } else {
+            d.classList.add('bg-[#fdf6e7]/40', 'w-2.5', 'h-2.5');
+            d.classList.remove('bg-[#f6ce7a]', 'w-3', 'h-3', 'shadow-[0_0_10px_#f6ce7a]');
+          }
+        });
+      }
+
+      const engine = new WorldEngine(container, {
+        onStopChange: updateUI,
+        onLabelsUpdate: (projections, activeIndex) => {
+          const isOverview = activeIndex === 0;
+          for (const p of projections) {
+            const el = labelEls.get(p.id);
+            if (!el) continue;
+            if (!p.visible || !isOverview) {
+              el.style.opacity = '0';
+              el.style.pointerEvents = 'none';
+            } else {
+              el.style.opacity = '1';
+              el.style.pointerEvents = 'auto';
+              el.style.left = `${p.x}px`;
+              el.style.top = `${p.y}px`;
+            }
+          }
+        },
+      });
+
+      // Initialize stop 1
+      updateUI(STOPS[0]);
+
+      // Click handlers for labels, dots, and "Back to world" / "Start journey" buttons
+      document.querySelectorAll<HTMLElement>('[data-stop-index]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const idx = Number(el.dataset.stopIndex);
+          if (!Number.isNaN(idx)) engine.goToStop(idx);
+        });
+      });
+
+      document.querySelectorAll<HTMLElement>('[data-fly-to]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const idx = Number(el.dataset.flyTo);
+          if (!Number.isNaN(idx)) engine.goToStop(idx);
+        });
+      });
+
+      dots.forEach((dot) => {
+        dot.addEventListener('click', () => {
+          const idx = Number(dot.dataset.dotIndex);
+          if (!Number.isNaN(idx)) engine.goToStop(idx);
+        });
+      });
+
+      backBtn.addEventListener('click', () => engine.goToStop(0));
+      prevBtn.addEventListener('click', () => engine.goToStop(engine.getCurrentIndex() - 1));
+      nextBtn.addEventListener('click', () => engine.goToStop(engine.getCurrentIndex() + 1));
+
+      // Keyboard navigation (Arrow keys)
+      window.addEventListener('keydown', (e) => {
+        const lightbox = document.getElementById('photo-lightbox')!;
+        if (!lightbox.classList.contains('hidden')) {
+          if (e.key === 'Escape') closeLightbox();
+          return;
+        }
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          engine.goToStop(engine.getCurrentIndex() + 1);
+        } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          engine.goToStop(engine.getCurrentIndex() - 1);
+        } else if (e.key === 'Escape') {
+          engine.goToStop(0);
+        }
+      });
+
+      // Debounced Wheel Navigation (respecting internal board scrolling)
+      let lastWheelAt = 0;
+      window.addEventListener(
+        'wheel',
+        (e) => {
+          const scrollable = (e.target as HTMLElement | null)?.closest('.board-scroll');
+          if (scrollable) {
+            const canScrollDown = scrollable.scrollTop + scrollable.clientHeight < scrollable.scrollHeight - 2;
+            const canScrollUp = scrollable.scrollTop > 2;
+            if ((e.deltaY > 0 && canScrollDown) || (e.deltaY < 0 && canScrollUp)) {
+              return;
+            }
+          }
+          const now = performance.now();
+          if (now - lastWheelAt < 650 || Math.abs(e.deltaY) < 12) return;
+          lastWheelAt = now;
+          if (e.deltaY > 0) {
+            engine.goToStop(engine.getCurrentIndex() + 1);
+          } else {
+            engine.goToStop(engine.getCurrentIndex() - 1);
+          }
+        },
+        { passive: true }
+      );
+
+      // Touch Swipe Navigation for Phones
+      let touchStartX = 0;
+      let touchStartY = 0;
+      window.addEventListener(
+        'touchstart',
+        (e) => {
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        },
+        { passive: true }
+      );
+      window.addEventListener(
+        'touchend',
+        (e) => {
+          const scrollable = (e.target as HTMLElement | null)?.closest('.board-scroll');
+          if (scrollable && scrollable.scrollHeight > scrollable.clientHeight + 4) {
+            return; // Let user scroll board content naturally on small screens
+          }
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+          if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)) {
+            if (dx < 0) engine.goToStop(engine.getCurrentIndex() + 1);
+            else engine.goToStop(engine.getCurrentIndex() - 1);
+          } else if (Math.abs(dy) > 65 && Math.abs(dy) > Math.abs(dx)) {
+            if (dy < 0) engine.goToStop(engine.getCurrentIndex() + 1);
+            else engine.goToStop(engine.getCurrentIndex() - 1);
+          }
+        },
+        { passive: true }
+      );
+
+      // Photo Lightbox
+      const lightbox = document.getElementById('photo-lightbox')!;
+      const lightboxImg = document.getElementById('lightbox-img') as HTMLImageElement;
+      const lightboxCaption = document.getElementById('lightbox-caption')!;
+      const lightboxClose = document.getElementById('lightbox-close')!;
+
+      function closeLightbox() {
+        lightbox.classList.add('hidden');
+        lightbox.classList.remove('flex');
+      }
+
+      document.querySelectorAll<HTMLElement>('.photo-zoom').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const src = btn.dataset.src;
+          const caption = btn.dataset.caption || '';
+          if (!src) return;
+          lightboxImg.src = src;
+          lightboxImg.alt = caption;
+          lightboxCaption.textContent = caption;
+          lightbox.classList.remove('hidden');
+          lightbox.classList.add('flex');
+        });
+      });
+
+      lightboxClose.addEventListener('click', closeLightbox);
+      lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox) closeLightbox();
+      });
+    </script>
+  </body>
+</html>

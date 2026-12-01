@@ -1,0 +1,343 @@
+---
+import {
+  STOPS,
+  HERO_PHOTO,
+  ORIGIN_PHOTOS,
+  LAB_PHOTO,
+  CONTACT_PHOTOS,
+  PROJECTS,
+  LEARNING_TOOLS,
+  CONTACT_INFO,
+} from '../data/portfolio';
+---
+
+<!-- 3D World Floating Place Labels (visible on Overview, subtle otherwise) -->
+<div id="world-labels" class="fixed inset-0 pointer-events-none z-10">
+  {STOPS.map((stop) => (
+    <button
+      type="button"
+      data-label-id={stop.id}
+      data-stop-index={stop.index - 1}
+      class="world-label liquid-pill px-3 py-1.5 text-xs md:text-sm font-medium text-[#fdf6e7] cream-shadow flex items-center gap-1.5 pointer-events-auto"
+    >
+      <span class="w-1.5 h-1.5 rounded-full bg-[#f5cb6e]"></span>
+      <span>{stop.label}</span>
+    </button>
+  ))}
+</div>
+
+<!-- Top Bar: Brand + Back to World Pill + Stop Counter -->
+<header class="fixed top-4 left-4 right-4 z-30 flex items-center justify-between pointer-events-none">
+  <div class="liquid-pill px-4 py-2 pointer-events-auto flex items-center gap-2.5">
+    <span class="w-2 h-2 rounded-full bg-[#f5cb6e] shadow-[0_0_10px_#f5cb6e]"></span>
+    <span class="text-xs md:text-sm font-semibold tracking-wider uppercase text-[#fdf6e7] cream-shadow">
+      Toch Sothak
+    </span>
+  </div>
+
+  <div class="flex items-center gap-2.5 pointer-events-auto">
+    <button
+      id="back-to-world-btn"
+      type="button"
+      class="liquid-pill px-3.5 py-2 text-xs md:text-sm font-medium text-[#fdf6e7] cream-shadow hover:border-[#f6ce7a]/70 transition-all cursor-pointer hidden items-center gap-1.5"
+    >
+      <span>←</span>
+      <span>Back to world</span>
+    </button>
+
+    <div class="liquid-pill px-3.5 py-2 text-xs md:text-sm font-semibold text-[#f8e4b8] cream-shadow">
+      <span id="stop-counter">1 / 7</span>
+    </div>
+  </div>
+</header>
+
+<!-- Stop Content Boards (Liquid Glass inside the world) -->
+<main class="fixed inset-0 z-20 pointer-events-none flex items-end md:items-center justify-center p-4 pb-20 md:p-10 md:pr-20">
+  <!-- STOP 1: WORLD / HERO -->
+  <section
+    data-board="world"
+    class="stop-board pointer-events-auto w-full max-w-md md:mr-auto liquid-glass p-5 md:p-6 transition-all duration-500"
+  >
+    <div class="flex items-center gap-4">
+      <button type="button" class="photo-zoom shrink-0 rounded-2xl overflow-hidden border border-[#fff3d6]/40 shadow-lg w-20 h-24 md:w-24 md:h-28 cursor-pointer" data-src={HERO_PHOTO.src} data-caption={HERO_PHOTO.caption}>
+        <img src={HERO_PHOTO.src} alt={HERO_PHOTO.alt} class="w-full h-full object-cover" />
+      </button>
+      <div>
+        <p class="text-[11px] uppercase tracking-[0.2em] text-[#f6ce7a] font-semibold cream-shadow">
+          Khmer Fantasy Portfolio
+        </p>
+        <h1 class="text-xl md:text-2xl font-bold text-[#fdf6e7] cream-shadow mt-0.5">
+          Toch Sothak
+        </h1>
+        <p class="text-xs md:text-sm text-[#fdf6e7]/90 cream-shadow mt-1 leading-relaxed">
+          Machine shop worker → Backend developer (PHP APIs + Flutter) → AI film creator.
+        </p>
+      </div>
+    </div>
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#fff3d6]/20">
+      <span class="text-xs text-[#fdf6e7]/80 cream-shadow">
+        Scroll, arrow keys, or tap any place on the island
+      </span>
+      <button
+        type="button"
+        data-fly-to="1"
+        class="liquid-pill px-3.5 py-1.5 text-xs font-semibold text-[#fdf6e7] hover:border-[#f6ce7a]/70 transition cursor-pointer"
+      >
+        Start journey →
+      </button>
+    </div>
+  </section>
+
+  <!-- STOP 2: ORIGIN -->
+  <section
+    data-board="origin"
+    class="stop-board pointer-events-auto w-full max-w-2xl liquid-glass p-5 md:p-7 max-h-[74vh] overflow-y-auto board-scroll hidden"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div>
+        <p class="text-[11px] uppercase tracking-[0.2em] text-[#f6ce7a] font-semibold cream-shadow">Stop 02 · Origin</p>
+        <h2 class="text-xl md:text-2xl font-bold text-[#fdf6e7] cream-shadow">From Machine Shop to Code</h2>
+      </div>
+      <button type="button" data-fly-to="0" class="liquid-pill px-3 py-1 text-xs font-medium text-[#fdf6e7] cursor-pointer">
+        Back to world
+      </button>
+    </div>
+    <p class="text-sm text-[#fdf6e7]/92 cream-shadow leading-relaxed mb-4">
+      Every skill started with discipline in the machine shop, then grew through long nights at STEP IT Academy alongside mentors and classmates who became lifelong friends.
+    </p>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+      {ORIGIN_PHOTOS.map((photo) => (
+        <button
+          type="button"
+          class="photo-zoom liquid-glass-card overflow-hidden text-left group cursor-pointer"
+          data-src={photo.src}
+          data-caption={photo.caption}
+        >
+          <div class="aspect-[4/3] overflow-hidden">
+            <img src={photo.src} alt={photo.alt} class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy" />
+          </div>
+          <p class="px-2 py-1.5 text-[11px] text-[#fdf6e7]/90 truncate cream-shadow">{photo.caption}</p>
+        </button>
+      ))}
+    </div>
+  </section>
+
+  <!-- STOP 3: CREATIVE LAB -->
+  <section
+    data-board="lab"
+    class="stop-board pointer-events-auto w-full max-w-xl liquid-glass p-5 md:p-7 max-h-[74vh] overflow-y-auto board-scroll hidden"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div>
+        <p class="text-[11px] uppercase tracking-[0.2em] text-[#f6ce7a] font-semibold cream-shadow">Stop 03 · Creative Lab</p>
+        <h2 class="text-xl md:text-2xl font-bold text-[#fdf6e7] cream-shadow">Where Systems Meet AI Cinema</h2>
+      </div>
+      <button type="button" data-fly-to="0" class="liquid-pill px-3 py-1 text-xs font-medium text-[#fdf6e7] cursor-pointer">
+        Back to world
+      </button>
+    </div>
+    <div class="grid sm:grid-cols-5 gap-4 items-center">
+      <button
+        type="button"
+        class="photo-zoom sm:col-span-2 liquid-glass-card overflow-hidden cursor-pointer"
+        data-src={LAB_PHOTO.src}
+        data-caption={LAB_PHOTO.caption}
+      >
+        <img src={LAB_PHOTO.src} alt={LAB_PHOTO.alt} class="w-full max-h-56 sm:max-h-72 object-cover" loading="lazy" />
+      </button>
+      <div class="sm:col-span-3 space-y-3">
+        <div class="liquid-glass-card p-3.5">
+          <h3 class="text-sm font-semibold text-[#f6ce7a] cream-shadow">Backend Engineering</h3>
+          <p class="text-xs md:text-sm text-[#fdf6e7]/90 cream-shadow mt-1 leading-relaxed">
+            Clean PHP APIs, reliable databases, and Flutter mobile apps built for real Cambodian businesses.
+          </p>
+        </div>
+        <div class="liquid-glass-card p-3.5">
+          <h3 class="text-sm font-semibold text-[#f6ce7a] cream-shadow">AI Film Direction</h3>
+          <p class="text-xs md:text-sm text-[#fdf6e7]/90 cream-shadow mt-1 leading-relaxed">
+            Turning late-night ideas into visual worlds, animated stories, and cultural cinema.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STOP 4: PROJECTS -->
+  <section
+    data-board="projects"
+    class="stop-board pointer-events-auto w-full max-w-3xl liquid-glass p-5 md:p-7 max-h-[75vh] overflow-y-auto board-scroll hidden"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+      <div>
+        <p class="text-[11px] uppercase tracking-[0.2em] text-[#f6ce7a] font-semibold cream-shadow">Stop 04 · Projects</p>
+        <h2 class="text-xl md:text-2xl font-bold text-[#fdf6e7] cream-shadow">7 Shipped Systems & Film Worlds</h2>
+      </div>
+      <button type="button" data-fly-to="0" class="liquid-pill px-3 py-1 text-xs font-medium text-[#fdf6e7] cursor-pointer">
+        Back to world
+      </button>
+    </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+      {PROJECTS.map((project, idx) => (
+        <article class="liquid-glass-card p-3.5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] uppercase tracking-wider text-[#f6ce7a] font-semibold">{project.category}</span>
+              <span class="text-[10px] text-[#fdf6e7]/65">0{idx + 1}</span>
+            </div>
+            <h3 class="text-base font-bold text-[#fdf6e7] cream-shadow mt-1">{project.name}</h3>
+            <p class="text-xs text-[#fdf6e7]/85 cream-shadow mt-1.5 leading-relaxed">{project.summary}</p>
+          </div>
+          <p class="text-[11px] text-[#f8e4b8]/90 mt-3 pt-2 border-t border-[#fff3d6]/15">{project.stack}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- STOP 5: LEARNING -->
+  <section
+    data-board="learning"
+    class="stop-board pointer-events-auto w-full max-w-2xl liquid-glass p-5 md:p-7 max-h-[74vh] overflow-y-auto board-scroll hidden"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+      <div>
+        <p class="text-[11px] uppercase tracking-[0.2em] text-[#f6ce7a] font-semibold cream-shadow">Stop 05 · Learning Now</p>
+        <h2 class="text-xl md:text-2xl font-bold text-[#fdf6e7] cream-shadow">Tools Sharpening the Craft</h2>
+      </div>
+      <button type="button" data-fly-to="0" class="liquid-pill px-3 py-1 text-xs font-medium text-[#fdf6e7] cursor-pointer">
+        Back to world
+      </button>
+    </div>
+    <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-3">
+      {LEARNING_TOOLS.map((tool) => (
+        <div class="liquid-glass-card p-3.5">
+          <h3 class="text-sm md:text-base font-bold text-[#f6ce7a] cream-shadow">{tool.name}</h3>
+          <p class="text-xs text-[#fdf6e7]/90 cream-shadow mt-1 leading-relaxed">{tool.role}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- STOP 6: THE PRASAT — VISION -->
+  <section
+    data-board="prasat"
+    class="stop-board pointer-events-auto w-full max-w-lg md:ml-auto liquid-glass p-5 md:p-7 max-h-[72vh] overflow-y-auto board-scroll hidden"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div>
+        <p class="text-[11px] uppercase tracking-[0.2em] text-[#f6ce7a] font-semibold cream-shadow">Stop 06 · The Prasat</p>
+        <h2 class="text-xl md:text-2xl font-bold text-[#fdf6e7] cream-shadow">Vision, Goal & Heart</h2>
+      </div>
+      <button type="button" data-fly-to="0" class="liquid-pill px-3 py-1 text-xs font-medium text-[#fdf6e7] cursor-pointer">
+        Back to world
+      </button>
+    </div>
+    <p class="text-sm text-[#fdf6e7]/95 cream-shadow leading-relaxed mb-4">
+      Standing before the five golden lotus-bud prasat towers, every line of code and every frame of AI film is driven by purpose:
+    </p>
+    <div class="grid grid-cols-2 gap-2.5">
+      <div class="liquid-glass-card p-3">
+        <p class="text-xs font-bold text-[#f6ce7a]">Vision & Goal</p>
+        <p class="text-xs text-[#fdf6e7]/90 mt-1">Build meaningful technology and Khmer-inspired stories that travel the world.</p>
+      </div>
+      <div class="liquid-glass-card p-3">
+        <p class="text-xs font-bold text-[#f6ce7a]">Passion</p>
+        <p class="text-xs text-[#fdf6e7]/90 mt-1">Never stop learning—from workshop steel to cloud APIs and cinema.</p>
+      </div>
+      <div class="liquid-glass-card p-3 col-span-2">
+        <p class="text-xs font-bold text-[#f6ce7a]">Love of Family, Nation & Friends</p>
+        <p class="text-xs text-[#fdf6e7]/90 mt-1">Rooted in gratitude for family, pride in Cambodia, and loyalty to the friends who believed early.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- STOP 7: NIGHT GATE — CONTACT -->
+  <section
+    data-board="contact"
+    class="stop-board pointer-events-auto w-full max-w-2xl liquid-glass p-5 md:p-7 max-h-[75vh] overflow-y-auto board-scroll hidden"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+      <div>
+        <p class="text-[11px] uppercase tracking-[0.2em] text-[#f6ce7a] font-semibold cream-shadow">Stop 07 · Night Gate</p>
+        <h2 class="text-xl md:text-2xl font-bold text-[#fdf6e7] cream-shadow">Lanterns Lit — Let’s Connect</h2>
+      </div>
+      <button type="button" data-fly-to="0" class="liquid-pill px-3 py-1 text-xs font-medium text-[#fdf6e7] cursor-pointer">
+        Back to world
+      </button>
+    </div>
+
+    <div class="grid sm:grid-cols-5 gap-4 items-stretch">
+      <div class="sm:col-span-2 grid grid-cols-2 sm:grid-cols-1 gap-2.5">
+        {CONTACT_PHOTOS.map((photo) => (
+          <button
+            type="button"
+            class="photo-zoom liquid-glass-card overflow-hidden cursor-pointer"
+            data-src={photo.src}
+            data-caption={photo.caption}
+          >
+            <img src={photo.src} alt={photo.alt} class="w-full h-28 sm:h-32 object-cover" loading="lazy" />
+          </button>
+        ))}
+      </div>
+
+      <div class="sm:col-span-3 flex flex-col justify-between gap-2.5">
+        <a href={`mailto:${CONTACT_INFO.email}`} class="liquid-glass-card px-4 py-2.5 flex items-center justify-between text-xs md:text-sm text-[#fdf6e7] cream-shadow">
+          <span class="text-[#f6ce7a] font-semibold">Email</span>
+          <span class="truncate ml-2">{CONTACT_INFO.email}</span>
+        </a>
+        <a href={`tel:${CONTACT_INFO.phone}`} class="liquid-glass-card px-4 py-2.5 flex items-center justify-between text-xs md:text-sm text-[#fdf6e7] cream-shadow">
+          <span class="text-[#f6ce7a] font-semibold">Phone</span>
+          <span>{CONTACT_INFO.phone}</span>
+        </a>
+        <a href={CONTACT_INFO.github} target="_blank" rel="noopener noreferrer" class="liquid-glass-card px-4 py-2.5 flex items-center justify-between text-xs md:text-sm text-[#fdf6e7] cream-shadow">
+          <span class="text-[#f6ce7a] font-semibold">GitHub</span>
+          <span>{CONTACT_INFO.githubLabel}</span>
+        </a>
+        <a href={CONTACT_INFO.linkedin} target="_blank" rel="noopener noreferrer" class="liquid-glass-card px-4 py-2.5 flex items-center justify-between text-xs md:text-sm text-[#fdf6e7] cream-shadow">
+          <span class="text-[#f6ce7a] font-semibold">LinkedIn</span>
+          <span>{CONTACT_INFO.linkedinLabel}</span>
+        </a>
+        <a href={CONTACT_INFO.telegram} target="_blank" rel="noopener noreferrer" class="liquid-glass-card px-4 py-2.5 flex items-center justify-between text-xs md:text-sm text-[#fdf6e7] cream-shadow">
+          <span class="text-[#f6ce7a] font-semibold">Telegram</span>
+          <span>{CONTACT_INFO.telegramLabel}</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Dot Nav (Right side on Desktop, Bottom bar on Phone) -->
+<nav
+  aria-label="Island stops navigation"
+  class="fixed bottom-4 left-1/2 -translate-x-1/2 md:left-auto md:translate-x-0 md:right-5 md:bottom-auto md:top-1/2 md:-translate-y-1/2 z-30 liquid-pill px-3 py-2 md:px-2 md:py-3 flex md:flex-col items-center gap-2.5"
+>
+  <button id="prev-stop-btn" type="button" aria-label="Previous stop" class="text-xs text-[#fdf6e7]/85 hover:text-[#f6ce7a] px-1 cursor-pointer">
+    <span class="md:hidden">‹</span>
+    <span class="hidden md:inline">▲</span>
+  </button>
+
+  {STOPS.map((stop) => (
+    <button
+      type="button"
+      data-dot-index={stop.index - 1}
+      title={`${stop.index}/7 · ${stop.label}`}
+      aria-label={`Fly to ${stop.label}`}
+      class="nav-dot w-2.5 h-2.5 rounded-full bg-[#fdf6e7]/40 hover:bg-[#f6ce7a] transition-all cursor-pointer"
+    ></button>
+  ))}
+
+  <button id="next-stop-btn" type="button" aria-label="Next stop" class="text-xs text-[#fdf6e7]/85 hover:text-[#f6ce7a] px-1 cursor-pointer">
+    <span class="md:hidden">›</span>
+    <span class="hidden md:inline">▼</span>
+  </button>
+</nav>
+
+<!-- Photo Lightbox Modal -->
+<div id="photo-lightbox" class="fixed inset-0 z-50 bg-[#141c2c]/80 backdrop-blur-md hidden items-center justify-center p-4">
+  <div class="liquid-glass p-3 max-w-2xl w-full relative">
+    <button id="lightbox-close" type="button" class="liquid-pill px-3 py-1 text-xs font-semibold text-[#fdf6e7] absolute top-5 right-5 cursor-pointer z-10">
+      Close ✕
+    </button>
+    <img id="lightbox-img" src="" alt="" class="w-full max-h-[75vh] object-contain rounded-2xl" />
+    <p id="lightbox-caption" class="text-center text-xs md:text-sm text-[#fdf6e7] cream-shadow mt-2.5 pb-1"></p>
+  </div>
+</div>
